@@ -290,7 +290,7 @@ def fotograma(t):
         T(X + 250 + largo + 12, y + 11, coma(v, 3), serif(22, 450), ORO if gana else GRIS, ai, anchor="lm")
 
     a, _ = sube(t, 4.4)
-    RICO(X, 950, [("El modelo: ", sans(20, 600), CREMA), ("regresión lineal con 2 variables, el cambio de vacantes y el rebote del corte.", sans(20), GRIS)], a)
+    RICO(X, 950, [("El modelo: ", sans(20, 600), CREMA), ("regresión lineal sobre el cambio de vacantes y el rebote del corte.", sans(20), GRIS)], a)
     a, _ = sube(t, 4.8)
     RICO(X, 988, [("Por qué la posición: ", sans(20, 600), CREMA), ("la dificultad del examen mueve ±94 puntos a toda un área.", sans(20), GRIS)], a)
     a, _ = sube(t, 5.4)

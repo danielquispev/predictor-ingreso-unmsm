@@ -1,0 +1,11 @@
+# Datos crudos y por postulante: nunca se publican (solo agregados por escuela en resultados/)
+datos/
+*.parquet
+# Secretos de Streamlit
+.streamlit/secrets.toml
+__pycache__/
+.ipynb_checkpoints/
+# Notas internas y archivos de trabajo del video
+AVANCE.md
+video/_*
+.playwright-mcp/

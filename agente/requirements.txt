@@ -1,0 +1,6 @@
+anthropic>=2.23
+streamlit>=1.68
+pandas>=2.2
+numpy>=2.0
+scipy>=1.13
+altair>=5

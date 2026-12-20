@@ -6,20 +6,24 @@ Un postulante suele medir su avance por el puntaje del simulacro. Pero el puntaj
 
 Este proyecto predice, para cada escuela de San Marcos (sede Lima), **en qué posición de su área quedará el último ingresante** del examen 2027-II, y con eso calcula la **probabilidad de ingreso** de un postulante según su puntaje o su puesto. Encima del modelo hay un **agente de IA** con el que el postulante conversa: Claude decide qué consultar y explica, y cada número sale del modelo.
 
-## Resultados (5 exámenes de prueba, 2025-I a 2027-I, 124 mil postulantes que el modelo no vio)
+## Resultados (5 exámenes de prueba, 2025-I a 2027-I, que el modelo no vio)
 
-| Modelo | Brier (menor es mejor) |
-|---|---|
-| Repetir el último corte (lo que hace la mayoría) | 0,0342 |
-| XGBoost | 0,0248 |
-| LightGBM | 0,0240 |
-| Random Forest | 0,0238 |
-| Elastic Net | 0,0219 |
-| **Regresión lineal reducida (modelo final)** | **0,0220** |
+El modelo es una regresión: predice el puesto del último ingresante de cada escuela. Se evalúa como regresión sobre los 347 cortes de prueba, y después la probabilidad que genera para 124 mil postulantes.
 
-- **36 % menos error** en la probabilidad que repetir el último corte, y 33 % menos error al predecir el corte.
+| Modelo | RMSE (log) | MAE (log) | Error mediano del corte | R² | Brier |
+|---|---|---|---|---|---|
+| Repetir el último corte | 0,563 | 0,435 | 34 % | 0,65 | 0,0342 |
+| XGBoost | 0,470 | 0,344 | 25 % | 0,76 | 0,0248 |
+| LightGBM | 0,468 | 0,344 | 24 % | 0,76 | 0,0240 |
+| Random Forest | 0,463 | 0,337 | 24 % | 0,77 | 0,0238 |
+| Elastic Net | 0,387 | 0,289 | 21 % | 0,84 | 0,0219 |
+| **Regresión lineal reducida (modelo final)** | **0,378** | **0,291** | **23 %** | **0,84** | **0,0220** |
+
+- **33 % menos RMSE** que repetir el último corte, y 36 % menos error en la probabilidad (Brier). El R² de 0,84 incluye la diferencia entre escuelas, que es fácil; sobre el cambio del corte de un examen a otro, el modelo explica cerca del 55 % (repetir el último corte, 0 %).
+- Intervalos: el del 80 % cubre el 76 % de los cortes y el del 95 % el 89 %. Las colas son algo más pesadas que la normal.
 - Elastic Net empata con el modelo final (el intervalo bootstrap de la diferencia cruza el cero). Por la regla de selección, fijada antes de comparar, gana el más simple: **2 variables** (cambio de vacantes y rebote del corte anterior).
 - Los modelos de árboles pierden: con unas 350 filas de entrenamiento y una relación casi lineal (el doble de vacantes deja entrar casi el doble de la fracción del área), no hay nada no lineal que aprender.
+- AUC, Gini y KS no sirven para elegir aquí: dentro de una escuela el orden lo da el puntaje mismo, y todos los modelos sacan AUC de 0,98 a 0,99 (`resultados/metricas_clasificacion.csv`). Lo que importa es que la probabilidad esté calibrada. El modelo final espera un 6 % más de ingresantes que los reales.
 
 **Para 80 % de probabilidad en 2027-II** hay que quedar en el top 1,5 % del grupo de Medicina, 2,6 % para Ing. de Sistemas, 3,4 % para Derecho y 6,8 % para Psicología.
 

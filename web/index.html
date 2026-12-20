@@ -202,9 +202,10 @@ footer{font-size:14px;color:var(--gris)}
   </div>
   <div class="metodo">
     <div>
-      <h3>Error de la probabilidad en 5 exámenes que el modelo no vio</h3>
-      <p class="gris chico">Brier sobre 124 138 postulantes, validación en el tiempo (menor es mejor)</p>
+      <h3>Error al predecir el corte en 5 exámenes que el modelo no vio</h3>
+      <p class="gris chico">RMSE del puesto del último ingresante (escala log) en 347 cortes, validación en el tiempo; menor es mejor</p>
       <div class="barras" id="barras"></div>
+      <p class="chico" style="margin-top:14px">En palabras: el error mediano es del 23 %. Si el corte real es el top 10 %, el modelo suele decir entre 7,7 % y 12,3 %. Explica cerca del 55 % de cuánto cambia el corte de un examen a otro, y su intervalo del 80 % acertó en el 76 % de los cortes. En la probabilidad por postulante, el error (Brier) baja de 0,034 a 0,022.</p>
     </div>
     <div>
       <h3>Por qué gana el modelo más simple</h3>
@@ -231,7 +232,7 @@ const GRUPOS=["A","A-MED","B","C","D","E"];
 const HN=[-7.849383,-6.751445,-5.829382,-4.994964,-4.214344,-3.469847,-2.750593,-2.049102,-1.359766,-0.678046,0,0.678046,1.359766,2.049102,2.750593,3.469847,4.214344,4.994964,5.829382,6.751445,7.849383];
 const HW=[2.09899e-14,4.97537e-11,1.45066e-08,1.22535e-06,4.21923e-05,0.000708048,0.0064397,0.0339527,0.108392,0.215334,0.27026,0.215334,0.108392,0.0339527,0.0064397,0.000708048,4.21923e-05,1.22535e-06,1.45066e-08,4.97537e-11,2.09899e-14];
 const Z90=1.2815516;
-const BRIER=[["Repetir el último corte",0.0342],["XGBoost",0.0248],["LightGBM",0.0240],["Random Forest",0.0238],["Elastic Net",0.0219],["Regresión de 2 variables (elegido)",0.0220,1]];
+const BRIER=[["Repetir el último corte",0.563],["XGBoost",0.470],["LightGBM",0.468],["Random Forest",0.463],["Elastic Net",0.387],["Regresión de 2 variables (elegido)",0.378,1]];
 
 let D=null,E=[],state={area:"C",cod:"201",modo:"pts",valor:"1150",chat:[]};
 
@@ -504,7 +505,7 @@ function iniciarChat(){
 
 // ---------- cómo se hizo ----------
 function barras(){const mx=Math.max(...BRIER.map(b=>b[1]));
-  $("barras").innerHTML=BRIER.map(([n,v,g])=>`<div class="${g?"gana":""}"><span>${esc(n)}</span><i style="width:${v/mx*100}%"></i><b>${v.toLocaleString("es",{minimumFractionDigits:4})}</b></div>`).join("")}
+  $("barras").innerHTML=BRIER.map(([n,v,g])=>`<div class="${g?"gana":""}"><span>${esc(n)}</span><i style="width:${v/mx*100}%"></i><b>${v.toLocaleString("es",{minimumFractionDigits:3})}</b></div>`).join("")}
 
 // ---------- estado entre versiones ----------
 function guardar(){try{window.claude?.hot?.snapshot?.(()=>state)}catch(_){}}

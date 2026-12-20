@@ -151,6 +151,8 @@ SW, SH = PW - 2 * BIS, PH - 2 * BIS          # pantalla
 KM = SW / 390
 INICIO = Image.open(OUT / "movil_inicio.png").convert("RGB")
 RESP = Image.open(OUT / "movil_respuesta.png").convert("RGB")
+_esc = Image.open(OUT / "escudo" / "escudo.png").convert("RGBA")
+ESCUDO = _esc.resize((round(_esc.width * 70 * S / _esc.height), 70 * S), Image.LANCZOS)  # sello: afiliación del autor
 _esc = {}
 def escalada(im, clave):
     if clave not in _esc:
@@ -191,6 +193,9 @@ def fotograma(t):
     a, dy = sube(t, 0.9)
     T(1840, 46 + dy, "Daniel Quispe Villena", sans(19, 600), TINTA, a, anchor="ra")
     T(1840, 74 + dy, "Estadística · UNMSM", sans(15), TINTA2, a, anchor="ra")
+    if a > 0:  # escudo junto al nombre: indica dónde estudia el autor, no que el proyecto sea de la UNMSM
+        ma = ESCUDO.getchannel("A").point(lambda v: int(v * a))
+        img.paste(ESCUDO.convert("RGB"), (int(1588 * S), int((38 + dy) * S)), ma)
 
     # ===== celular con la app =====
     a, dy = sube(t, 0.9, 1.1)
@@ -340,7 +345,7 @@ def fotograma(t):
         T(x, 940 + dyi, desc, sans(14), GRIS, ai, sp=3)
 
     a, _ = sube(t, 5.4)
-    T(X, 1046, "Datos públicos: resultados de admisión UNMSM 2023-II a 2027-I (solo agregados)  ·  Python · scikit-learn · Claude API · Streamlit",
+    T(X, 1046, "Datos públicos: resultados de admisión UNMSM 2023-II a 2027-I (solo agregados)  ·  Python · scikit-learn · Claude",
       sans(12), GRIS2, a)
 
     return img.resize((W, H), Image.LANCZOS)

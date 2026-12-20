@@ -31,7 +31,7 @@ def _pct(v: float) -> str:
     if v is None:
         return "–"
     d = 1 if v < 10 else 0
-    return f"{v:.{d}f}".replace(".", ",") + " %"
+    return f"{v + 1e-9:.{d}f}".replace(".", ",") + " %"  # 3,55 -> 3,6 (no 3,5 por el binario)
 
 
 def _ancla(x: float, ancho: int) -> str:

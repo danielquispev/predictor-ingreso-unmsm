@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asesor de ingreso San Marcos</title>
+<meta name="claude:search" content="Asesor de admisión para el examen de San Marcos 2027-II: llenas una ficha tipo cartilla óptica con tu área, escuela y puntaje o puesto, y ves tu probabilidad de ingreso en una regla de posiciones, las escuelas a tu alcance y el historial de cortes. Un asesor de IA conversa contigo y consulta el modelo estadístico. Calculadora de probabilidad de ingreso universitario, simulador de admisión.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16141a);--ink:light-dark(#23232a,#eceaf0);--gris:light-dark(#5d5e66,#aeacb6);--linea:light-dark(#dcd8d2,#3a3640);
+--papel:light-dark(#fbfaf8,#1f1c24);--banda:light-dark(#6b1e2e,#4e1622);--sobre:#fff;
+--corte:light-dark(#9b2c45,#e07a92);--tu:light-dark(#2f79c0,#6eaae6);--burbuja:light-dark(#c9605a,#e08a84);
+--tinte:light-dark(#f6e9ec,#2c1e25);--azul-tinte:light-dark(#e8f1fa,#1b2733)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Archivo,"Arial Narrow",sans-serif;font-stretch:78%;font-weight:750;line-height:1.05;margin:0}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:20px}
+p{margin:0 0 .6em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tu);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.gris{color:var(--gris)}
+.chico{font-size:14px}
+
+/* cabecera: la franja de la cartilla */
+header{background:var(--banda);color:#fff}
+header .in{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(34px,5vw,52px);font-stretch:72%}
+header p{margin:6px 0 0;max-width:62ch;color:#f1dfe3}
+header small{color:#e8c9d0;font-size:14px}
+header.band{padding-block:clamp(22px,3vw,36px)}
+
+/* ficha + resultado */
+.tablero{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.ficha{background:var(--papel);border:1px solid var(--linea);border-radius:6px;padding:20px 20px 22px 40px;position:relative}
+.ficha::before{content:"";position:absolute;left:12px;top:18px;bottom:18px;width:12px;
+background:repeating-linear-gradient(to bottom,var(--ink) 0 5px,transparent 5px 19px)}
+.ficha h2{font-size:26px}
+.ficha label,.ficha .et{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
+.burbujas{display:flex;gap:8px;flex-wrap:wrap;border:0;padding:0;margin:0}
+.burbujas input{position:absolute;opacity:0;pointer-events:none}
+.burbujas span{display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--burbuja);border-radius:50%;
+font-family:Archivo,sans-serif;font-weight:700;color:var(--burbuja);cursor:pointer;transition:background .15s,color .15s}
+.burbujas input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.burbujas input:focus-visible+span{outline:3px solid var(--tu);outline-offset:2px}
+.area-nom{font-size:14px;color:var(--gris);margin-top:6px}
+select,input[type=number],textarea{width:100%;min-height:44px;font-size:16px;border:1px solid var(--linea);border-radius:6px;background:var(--bg);padding:8px 10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--linea);border-radius:6px;overflow:hidden;margin:0;padding:0}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;padding:10px 6px;cursor:pointer;font-weight:600;font-size:15px}
+.seg input:checked+span{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+span{outline:3px solid var(--tu);outline-offset:-3px}
+.ayuda{font-size:13px;color:var(--gris);margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--banda);background:var(--banda);color:#fff;font-weight:700;cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink);border-color:var(--linea)}
+.btn:disabled{opacity:.5;cursor:default}
+.ficha .btn{width:100%;margin-top:18px}
+
+.res-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.prob{font-family:Archivo,sans-serif;font-stretch:72%;font-weight:800;font-size:clamp(64px,9vw,104px);line-height:.9;color:var(--corte)}
+.nivel{font-family:Archivo,sans-serif;font-stretch:80%;font-weight:700;font-size:24px}
+.res-sub{margin:8px 0 0;font-size:17px}
+.regla{width:100%;height:170px;display:block;margin-top:14px;overflow:visible}
+.regla text{font-family:"Public Sans",sans-serif;font-size:13px;fill:var(--gris)}
+.regla .fuerte{font-weight:700;fill:var(--ink);font-size:14px}
+.regla .rc{fill:var(--corte)}.regla .rt{fill:var(--tu)}
+.nota{font-size:14px;color:var(--gris);border-left:3px solid var(--linea);padding-left:12px;margin-top:10px}
+.ejemplo{font-size:13px;color:var(--gris);margin-top:10px}
+
+/* alcance + historial */
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,3vw,48px)}
+.lista{list-style:none;margin:14px 0 0;padding:0}
+.lista li{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--linea)}
+.lista .bar{grid-column:1/-1;height:6px;background:var(--azul-tinte);border-radius:3px;overflow:hidden}
+.lista .bar i{display:block;height:100%;background:var(--tu);border-radius:3px}
+.lista b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:18px;text-align:right}
+.hist{width:100%;height:240px;display:block;margin-top:8px;overflow:visible}
+.hist text{font-family:"Public Sans",sans-serif;font-size:12px;fill:var(--gris)}
+.hist .eje{stroke:var(--linea)}
+.caja-hist{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:240px;opacity:0;transition:opacity .1s;z-index:2}
+.leyenda{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--gris);margin-top:4px}
+.leyenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* asesor */
+.asesor{background:var(--papel);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.chat-cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:flex-end}
+.chat-cab p{max-width:62ch;margin:6px 0 0}
+#mensajes{display:flex;flex-direction:column;gap:14px;margin:20px 0;max-width:860px}
+.msg{padding:12px 16px;border-radius:10px;max-width:100%}
+.msg.yo{align-self:flex-end;background:var(--azul-tinte);max-width:min(560px,92%)}
+.msg.ia{background:var(--bg);border:1px solid var(--linea)}
+.msg.ia p:last-child,.msg.ia ul:last-child{margin-bottom:0}
+.msg ul{margin:0 0 .6em;padding-left:20px}
+.msg .estado{font-size:14px;color:var(--gris);font-style:italic}
+.msg .pieza{margin-top:14px;padding-top:12px;border-top:1px dashed var(--linea)}
+.msg .pieza .prob{font-size:56px}
+.msg .pieza .regla{height:160px}
+.ejemplos{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ejemplos button{min-height:44px;text-align:left;border:1px solid var(--linea);border-left:3px solid var(--corte);background:var(--bg);border-radius:6px;padding:8px 12px;cursor:pointer;font-size:15px;max-width:420px}
+form.enviar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;max-width:860px}
+form.enviar textarea{resize:vertical;min-height:52px}
+.acciones{display:flex;gap:8px;align-items:stretch}
+#sinIA{display:none;max-width:860px;margin-top:16px}
+
+/* cómo se hizo */
+.cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:22px 0 30px}
+.cifras .num{font-size:clamp(34px,4.4vw,52px);color:var(--corte)}
+.cifras p{font-size:14px;color:var(--gris);margin-top:4px}
+.barras{max-width:760px}
+.barras div{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 60px;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.barras i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--linea)}
+.barras .gana{font-weight:700}.barras .gana i{background:var(--corte)}
+.barras b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:17px;text-align:right}
+.metodo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);margin-top:8px}
+footer{font-size:14px;color:var(--gris)}
+
+@media(max-width:860px){.tablero,.dos,.metodo{grid-template-columns:minmax(0,1fr)}.cifras{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.barras div{grid-template-columns:minmax(0,120px) minmax(0,1fr) 52px;font-size:14px}form.enviar{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <div>
+    <h1>¿Te alcanza para San Marcos?</h1>
+    <p>Tu probabilidad de ingresar en el examen 2027-II, según un modelo entrenado con 9 exámenes de admisión. Llena la ficha o pregúntale al asesor.</p>
+  </div>
+  <small>Proyecto independiente · no es de la UNMSM</small>
+</div></header>
+
+<main>
+<section class="band"><div class="in tablero">
+  <form class="ficha" id="ficha" autocomplete="off">
+    <h2>Tu ficha</h2>
+    <span class="et" id="et-area">Marca tu área</span>
+    <fieldset class="burbujas" aria-labelledby="et-area" id="areas"></fieldset>
+    <div class="area-nom" id="areaNom"></div>
+    <label for="escuela">Escuela</label>
+    <select id="escuela"></select>
+    <span class="et" id="et-modo">Lo que sabes de ti</span>
+    <fieldset class="seg" aria-labelledby="et-modo">
+      <label style="margin:0"><input type="radio" name="modo" id="modoPts" value="pts" checked><span>Un puntaje</span></label>
+      <label style="margin:0"><input type="radio" name="modo" id="modoTop" value="top"><span>Mi puesto</span></label>
+    </fieldset>
+    <label for="valor" id="et-valor">Puntaje (0 a 2000)</label>
+    <input type="number" id="valor" inputmode="decimal" value="1150" min="0" max="2000" step="any">
+    <div class="ayuda" id="ayudaValor">De un simulacro o un examen anterior. Es orientativo: la dificultad del examen mueve los puntajes.</div>
+    <button class="btn" type="button" id="aAsesor">Preguntar al asesor</button>
+  </form>
+
+  <div id="resultado" aria-live="polite"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in dos">
+  <div>
+    <h3 id="alcTit">Lo más exigente a tu alcance</h3>
+    <p class="gris chico" id="alcSub"></p>
+    <ul class="lista" id="alcance"></ul>
+  </div>
+  <div>
+    <h3 id="histTit">Cómo se movió el corte</h3>
+    <p class="gris chico">Puesto del último ingresante en cada examen (top % de su grupo). Más arriba es más difícil entrar.</p>
+    <div class="caja-hist" id="cajaHist"></div>
+    <div class="leyenda"><span><i style="background:var(--corte)"></i>lleno por competencia</span><span><i style="border:2px solid var(--corte)"></i>lo fijó el puntaje mínimo</span><span><i style="background:var(--tinte);border:1px solid var(--corte);border-radius:2px"></i>2027-II, predicción (80 %)</span></div>
+  </div>
+</div></section>
+
+<section class="band asesor" id="asesor"><div class="in">
+  <div class="chat-cab">
+    <div>
+      <h2>Pregúntale al asesor</h2>
+      <p class="gris">Un agente de IA que consulta el mismo modelo: busca la escuela, calcula tus chances y te sugiere alternativas. Cada número sale del modelo; la IA solo conversa. Usa tu cuenta de Claude.</p>
+    </div>
+    <button class="btn sec" type="button" id="limpiar" hidden>Nueva conversación</button>
+  </div>
+  <div id="mensajes" aria-live="polite"></div>
+  <div class="ejemplos" id="ejemplos"></div>
+  <form class="enviar" id="enviar">
+    <label for="pregunta" class="gris chico" style="grid-column:1/-1">Escribe como le preguntarías a un amigo que ya ingresó</label>
+    <textarea id="pregunta" rows="2" placeholder="Ej.: saqué 1180 en el simulacro, ¿me alcanza para Psicología?"></textarea>
+    <div class="acciones"><button class="btn" type="submit" id="btnEnviar">Enviar</button><button class="btn sec" type="button" id="btnParar" hidden>Detener</button></div>
+  </form>
+  <p class="nota" id="sinIA">El asesor necesita abrirse dentro de Claude (claude.ai o la app) con tu cuenta. La ficha de arriba funciona igual sin él.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Cómo se hizo</h2>
+  <div class="cifras">
+    <div><div class="num">201 517</div><p>postulantes de 9 exámenes (2023-II a 2027-I), sin nombres: solo agregados por escuela</p></div>
+    <div><div class="num">570</div><p>cortes de escuela: el puesto del último ingresante en cada examen</p></div>
+    <div><div class="num">13</div><p>modelos comparados, de repetir el último corte a XGBoost y LightGBM</p></div>
+    <div><div class="num">±94</div><p>puntos mueve la dificultad del examen a todo un área: por eso el modelo predice puestos, no puntajes</p></div>
+  </div>
+  <div class="metodo">
+    <div>
+      <h3>Error de la probabilidad en 5 exámenes que el modelo no vio</h3>
+      <p class="gris chico">Brier sobre 124 138 postulantes, validación en el tiempo (menor es mejor)</p>
+      <div class="barras" id="barras"></div>
+    </div>
+    <div>
+      <h3>Por qué gana el modelo más simple</h3>
+      <p>El modelo predice el puesto del último ingresante de cada escuela con dos variables: cuánto cambian las vacantes y cuánto rebotó el corte el examen anterior. Una regresión lineal de dos variables le gana a los modelos de árboles porque hay unas 350 filas para entrenar y la relación es casi lineal: el doble de vacantes deja entrar casi el doble de la fracción del área.</p>
+      <p>Con ese puesto y la distribución de puntajes del área sale tu probabilidad. Como no se sabe qué tan difícil será el examen, se promedia sobre esa incertidumbre.</p>
+      <p class="gris chico">Supuestos: las vacantes de 2027-II son las del último examen II de cada escuela, y el puntaje mínimo es el de 2027-I, hasta que salga el reglamento. Solo sede Lima, examen general.</p>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer class="band" style="padding-top:0"><div class="in">
+  Daniel Quispe Villena · Estadística, UNMSM. Datos: resultados públicos de admisión UNMSM 2023-II a 2027-I, procesados sin nombres ni códigos de postulante.
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(x,d=1)=>Number(x).toLocaleString("es",{maximumFractionDigits:d});
+const pct=p=>fmt(Math.round(p*100),0)+" %";
+const AREAS={A:"Ciencias de la Salud",B:"Ciencias Básicas",C:"Ingenierías",D:"Ciencias Económicas y de la Gestión",E:"Humanidades y Ciencias Jurídicas y Sociales"};
+const GRUPOS=["A","A-MED","B","C","D","E"];
+const HN=[-7.849383,-6.751445,-5.829382,-4.994964,-4.214344,-3.469847,-2.750593,-2.049102,-1.359766,-0.678046,0,0.678046,1.359766,2.049102,2.750593,3.469847,4.214344,4.994964,5.829382,6.751445,7.849383];
+const HW=[2.09899e-14,4.97537e-11,1.45066e-08,1.22535e-06,4.21923e-05,0.000708048,0.0064397,0.0339527,0.108392,0.215334,0.27026,0.215334,0.108392,0.0339527,0.0064397,0.000708048,4.21923e-05,1.22535e-06,1.45066e-08,4.97537e-11,2.09899e-14];
+const Z90=1.2815516;
+const BRIER=[["Repetir el último corte",0.0342],["XGBoost",0.0248],["LightGBM",0.0240],["Random Forest",0.0238],["Elastic Net",0.0219],["Regresión de 2 variables (elegido)",0.0220,1]];
+
+let D=null,E=[],state={area:"C",cod:"201",modo:"pts",valor:"1150",chat:[]};
+
+// ---------- matemática del modelo ----------
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);
+  return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))}
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+function F(g,s){const q=D.ref[g],n=q.length;if(s<=q[0])return 0;if(s>=q[n-1])return 1;
+  let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(q[m]<=s)lo=m;else hi=m}
+  const d=q[hi]-q[lo];return (lo+(d>0?(s-q[lo])/d:0))/(n-1)}
+const topDe=(g,s)=>100*(1-F(g,s));
+const probTop=(e,top)=>Phi((e.y-Math.log(Math.min(Math.max(top,1e-3),100)/100))/e.s);
+function probPts(e,s){if(s<D.pisos[e.g])return 0;let p=0;
+  for(let i=0;i<HN.length;i++){const ys=Math.log(Math.min(Math.max(1-F(e.g,s-D.tau*HN[i]),1e-4),1));p+=HW[i]*Phi((e.y-ys)/e.s)}return p}
+const nivel=p=>p>=.9?"muy probable":p>=.7?"probable":p>=.4?"incierto":p>=.15?"poco probable":"muy poco probable";
+const r2=x=>x==null?null:Math.round(x*100)/100;
+
+// ---------- búsqueda ----------
+const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/\./g," ").replace(/\s+/g," ").trim();
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length);
+function buscar(q){const k=norm(q);if(!k)return [];
+  const porCod=E.filter(e=>e.c===k||e.c===k.padStart(3,"0"));if(porCod.length)return porCod;
+  let m=E.filter(e=>e.k.includes(k));
+  if(!m.length){const pal=k.split(" ").filter(p=>p.length>3&&!["INGENIERIA","ESCUELA","CARRERA"].includes(p));
+    if(pal.length)m=E.filter(e=>pal.every(p=>e.k.split(" ").some(t=>t.startsWith(p)||sim(p,t)>0.8)))}
+  return m}
+function escuela(x){const m=buscar(x);return m.length===1?[m[0],null]:[null,m]}
+const cand=m=>m.slice(0,10).map(e=>({cod:e.c,escuela:e.n,grupo_examen:e.g}));
+
+// ---------- herramientas (las mismas del agente en Python) ----------
+function tBuscar({nombre}){return {consulta:String(nombre??""),coincidencias:cand(buscar(nombre??""))}}
+function tProb({escuela:x,posicion_top,puntaje}){
+  const [e,m]=escuela(x??"");if(!e)return {error:m.length?"nombre ambiguo: confirma cuál":"no encontré esa escuela",candidatas:cand(m)};
+  const out={cod:e.c,escuela:e.n,area:e.a,area_nombre:AREAS[e.a],grupo_examen:e.g,proceso:D.proceso,
+    corte_esperado:{posicion_top_pct:e.ce,rango80_posicion_top_pct:[e.lo,e.hi]},
+    posicion_necesaria:{para_50pct:e.t50,para_80pct:e.t80},
+    puntos_para_80pct_en_examenes_recientes:e.p80,piso_minimo_puntos:D.pisos[e.g],
+    supuestos:{vacantes_supuestas:e.v,fuente_vacantes:e.fv,nota:"vacantes y piso de 2027-II supuestos hasta que salga el reglamento"}};
+  if(posicion_top!=null&&posicion_top!==""){const t=Number(posicion_top),p=probTop(e,t);
+    out.con_tu_posicion={posicion_top_pct:t,probabilidad:Math.round(p*1000)/1000,nivel:nivel(p)}}
+  if(puntaje!=null&&puntaje!==""){const s=Number(puntaje),p=probPts(e,s);
+    out.con_tu_puntaje={puntaje:s,probabilidad:Math.round(p*1000)/1000,nivel:nivel(p),debajo_del_piso:s<D.pisos[e.g],
+      posicion_estimada_top_pct:r2(topDe(e.g,s)),rango80_posicion_top_pct:[r2(topDe(e.g,s+Z90*D.tau)),r2(topDe(e.g,s-Z90*D.tau))],
+      nota:"por puntaje es aproximado: depende de qué tan difícil salga el examen"}}
+  return out}
+function tAlcance({grupo_examen,posicion_top,puntaje,probabilidad_minima}){
+  const g=String(grupo_examen??"").toUpperCase().trim();if(!GRUPOS.includes(g))return {error:"grupo_examen debe ser uno de "+GRUPOS.join(", ")};
+  const hayTop=posicion_top!=null&&posicion_top!=="",hayPts=puntaje!=null&&puntaje!=="";
+  if(!hayTop&&!hayPts)return {error:"indica posicion_top o puntaje"};
+  const pmin=Number(probabilidad_minima)||0;
+  const filas=E.filter(e=>e.g===g).map(e=>{const p=hayTop?probTop(e,Number(posicion_top)):probPts(e,Number(puntaje));
+    return {cod:e.c,escuela:e.n,probabilidad:Math.round(p*1000)/1000,nivel:nivel(p),posicion_para_80pct:e.t80}})
+    .filter(f=>f.probabilidad>=pmin).sort((a,b)=>b.probabilidad-a.probabilidad);
+  const r={grupo_examen:g,area_nombre:AREAS[g[0]],n_escuelas:filas.length,escuelas:filas};
+  if(hayTop)r.posicion_top_pct=Number(posicion_top);
+  if(hayPts){r.puntaje=Number(puntaje);r.posicion_estimada_top_pct=r2(topDe(g,Number(puntaje)))}
+  if(g==="A")r.nota="Medicina humana rinde un examen aparte (grupo A-MED); no está en esta lista.";
+  return r}
+function tHist({escuela:x}){const [e,m]=escuela(x??"");if(!e)return {error:"nombre ambiguo o no encontrado",candidatas:cand(m)};
+  return {cod:e.c,escuela:e.n,grupo_examen:e.g,procesos:e.h.map(h=>({proceso:h[0],presentes:h[1],ingresantes_1ra_opcion:h[2],vacantes:h[3],
+    postulantes_por_vacante:h[4],puntaje_minimo_ingreso:h[5],posicion_del_ultimo_ingresante_top_pct:h[6],lleno_vacantes_por_competencia:h[7]})),
+    nota:"si lleno_vacantes_por_competencia es falso, el mínimo lo fijó el piso y no la competencia"}}
+
+const TOOLS=[
+ {name:"buscar_escuela",etiqueta:"Buscando la escuela",fn:tBuscar,
+  description:"Busca escuelas de San Marcos por nombre (parte del nombre, sin tildes o con errores leves). Devuelve código, nombre y grupo de examen. Úsala cuando el nombre pueda corresponder a varias escuelas.",
+  inputSchema:{type:"object",properties:{nombre:{type:"string",description:"Nombre o parte del nombre, p. ej. 'sistemas'"}},required:["nombre"]}},
+ {name:"probabilidad_ingreso",etiqueta:"Calculando tu probabilidad",fn:tProb,
+  description:"Probabilidad de ingresar a una escuela en 2027-II según el modelo. Sin posición ni puntaje devuelve cuánto hace falta (puesto para 50 % y 80 %, puntos que valió ese puesto, piso). Si el nombre es ambiguo devuelve candidatas.",
+  inputSchema:{type:"object",properties:{escuela:{type:"string",description:"Código (p. ej. '201') o nombre"},posicion_top:{type:"number",description:"Posición como % superior de su grupo de examen (2 = el 2 % mejor). Lo más preciso."},puntaje:{type:"number",description:"Puntaje en la escala de San Marcos (0 a 2000). Aproximado."}},required:["escuela"]}},
+ {name:"escuelas_por_posicion",etiqueta:"Buscando escuelas a tu alcance",fn:tAlcance,
+  description:"Todas las escuelas de un grupo de examen ordenadas por la probabilidad del postulante. Úsala para sugerir alternativas. Grupos: A, A-MED (solo Medicina humana), B, C, D, E.",
+  inputSchema:{type:"object",properties:{grupo_examen:{type:"string",enum:GRUPOS},posicion_top:{type:"number"},puntaje:{type:"number"},probabilidad_minima:{type:"number",description:"0 a 1; filtra la lista"}},required:["grupo_examen"]}},
+ {name:"historial_escuela",etiqueta:"Revisando el historial",fn:tHist,
+  description:"Cortes reales de la escuela en los últimos exámenes: presentes, ingresantes, vacantes, puntaje mínimo y puesto del último ingresante.",
+  inputSchema:{type:"object",properties:{escuela:{type:"string"}},required:["escuela"]}}];
+
+// ---------- dibujos ----------
+const ro=new ResizeObserver(es=>es.forEach(x=>x.target._dibujar&&x.target._dibujar()));
+const LMIN=Math.log(0.3),LMAX=Math.log(100);
+function svgEl(cls,alto,dibujar){const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");
+  s.setAttribute("class",cls);s.setAttribute("height",alto);s._dibujar=()=>{const w=s.clientWidth||600;s.setAttribute("viewBox",`0 0 ${w} ${alto}`);s.innerHTML=dibujar(w)};
+  ro.observe(s);return s}
+function ancla(x,w){return x<90?"start":x>w-90?"end":"middle"}
+function reglaSVG(e,tu){return svgEl("regla",170,w=>{
+  const X0=8,X1=w-8,x=t=>X0+(Math.log(Math.min(Math.max(t,0.3),100))-LMIN)/(LMAX-LMIN)*(X1-X0),Y=92,corto=w<480;
+  const ticks=corto?[1,5,20,100]:[0.5,1,2,5,10,20,50,100];
+  const xc=x(e.ce),xl=x(e.lo),xh=x(e.hi);
+  let s=`<defs><pattern id="ry${w|0}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--tinte)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--corte)" stroke-width="2"/></pattern></defs>`;
+  s+=`<rect x="${X0}" y="${Y-26}" width="${xc-X0}" height="52" fill="var(--tinte)" opacity=".55"/>`;
+  s+=`<text x="${X0+4}" y="${Y-32}">ingresan</text>`;
+  s+=`<rect x="${xl}" y="${Y-26}" width="${Math.max(xh-xl,2)}" height="52" fill="url(#ry${w|0})"><title>Rango del corte (80 %): top ${fmt(e.lo,2)} % a ${fmt(e.hi,2)} %</title></rect>`;
+  s+=`<line x1="${xc}" x2="${xc}" y1="${Y-34}" y2="${Y+26}" stroke="var(--corte)" stroke-width="2.5"/>`;
+  s+=`<text class="fuerte rc" x="${xc}" y="${Y-44}" text-anchor="${ancla(xc,w)}">${corto?"Corte":"Corte esperado"}: top ${fmt(e.ce,1)} %</text>`;
+  s+=`<line x1="${X0}" x2="${X1}" y1="${Y}" y2="${Y}" stroke="var(--gris)" stroke-width="1"/>`;
+  ticks.forEach(t=>{const xt=x(t);s+=`<line x1="${xt}" x2="${xt}" y1="${Y-4}" y2="${Y+4}" stroke="var(--gris)"/><text x="${xt}" y="${Y+42}" text-anchor="${t===100?"end":"middle"}">${fmt(t)} %</text>`});
+  if(tu){const xt=x(tu.top);
+    if(tu.lo!=null)s+=`<line x1="${x(tu.lo)}" x2="${x(tu.hi)}" y1="${Y}" y2="${Y}" stroke="var(--tu)" stroke-width="7" stroke-linecap="round" opacity=".45"><title>Tu rango (80 %): top ${fmt(tu.lo,1)} % a ${fmt(tu.hi,1)} %</title></line>`;
+    s+=`<circle cx="${xt}" cy="${Y}" r="10" fill="var(--tu)" stroke="var(--bg)" stroke-width="3"/>`;
+    s+=`<text class="fuerte rt" x="${xt}" y="${Y+64}" text-anchor="${ancla(xt,w)}">Tú: top ${fmt(tu.top,1)} %</text>`}
+  return s})}
+function reglaBloque(r){ // r = salida de tProb
+  const e=E.find(z=>z.c===r.cod),div=document.createElement("div");
+  const pu=r.con_tu_puntaje,po=r.con_tu_posicion,y=pu||po;
+  let cab,tu=null,nota="";
+  if(y){cab=`<div class="res-cab"><span class="prob">${pct(y.probabilidad)}</span><span class="nivel">${esc(y.nivel)}</span></div>
+    <p class="res-sub">de ingresar a <b>${esc(r.escuela)}</b> ${pu?`con ${fmt(pu.puntaje,0)} puntos`:`estando en el top ${fmt(po.posicion_top_pct)} %`}</p>`;
+    if(pu&&pu.debajo_del_piso)nota=`${fmt(pu.puntaje,0)} puntos está debajo del puntaje mínimo de ${r.piso_minimo_puntos}: por reglamento no alcanza vacante.`;
+    else if(pu){tu={top:pu.posicion_estimada_top_pct,lo:pu.rango80_posicion_top_pct[0],hi:pu.rango80_posicion_top_pct[1]};
+      nota=`Por puntaje es aproximado: según qué tan difícil salga el examen, quedarías entre el top ${fmt(tu.lo)} % y el ${fmt(tu.hi)} % (barra azul).`}
+    else tu={top:po.posicion_top_pct}}
+  else cab=`<div class="res-cab"><span class="prob">top ${fmt(r.posicion_necesaria.para_80pct)} %</span></div><p class="res-sub">para tener 80 % de probabilidad en <b>${esc(r.escuela)}</b></p>`;
+  div.innerHTML=cab;div.appendChild(reglaSVG(e,tu));
+  const p=document.createElement("p");p.className="nota";
+  p.textContent=(nota?nota+" ":"")+`Para 80 % necesitas el top ${fmt(r.posicion_necesaria.para_80pct)} % de tu grupo: en exámenes recientes eso fue entre ${fmt(r.puntos_para_80pct_en_examenes_recientes[0],0)} y ${fmt(r.puntos_para_80pct_en_examenes_recientes[1],0)} puntos. Vacantes supuestas: ${r.supuestos.vacantes_supuestas} (las de ${r.supuestos.fuente_vacantes}).`;
+  div.appendChild(p);return div}
+function alcanceFilas(a){const ok=a.escuelas.filter(f=>f.probabilidad>=0.7).sort((x,y)=>x.posicion_para_80pct-y.posicion_para_80pct).slice(0,6);
+  const filas=ok.length?ok:a.escuelas.slice(0,6);
+  return {hay:ok.length>0,n:a.escuelas.filter(f=>f.probabilidad>=0.7).length,
+    html:filas.map(f=>`<li><span>${esc(f.escuela)}</span><b>${pct(f.probabilidad)}</b><span class="bar"><i style="width:${Math.max(2,f.probabilidad*100)}%"></i></span></li>`).join("")}}
+function alcanceBloque(a){const d=document.createElement("div"),f=alcanceFilas(a);
+  d.innerHTML=`<h3>${f.hay?"Lo más exigente a tu alcance":"Tus mejores opciones en el grupo"}</h3><p class="gris chico">${f.hay?`${f.n} escuelas del grupo ${esc(a.grupo_examen)} con 70 % o más; aquí las 6 que piden mejor puesto`:`Ninguna escuela del grupo ${esc(a.grupo_examen)} llega a 70 %; estas son las más altas`}</p><ul class="lista">${f.html}</ul>`;return d}
+function histBloque(h){const caja=document.createElement("div");caja.className="caja-hist";
+  const e=E.find(z=>z.c===h.cod),tip=document.createElement("div");tip.className="tip";
+  const pts=e.h.filter(x=>x[6]!=null);
+  const svg=svgEl("hist",240,w=>{
+    const L=44,R=w-10,T=14,B=206,todos=[...pts.map(p=>p[6]),e.lo,e.hi];
+    let mn=Math.min(...todos),mx=Math.max(...todos);mn=Math.max(mn/1.4,0.2);mx=Math.min(mx*1.4,100);
+    const y=v=>T+(Math.log(v)-Math.log(mn))/(Math.log(mx)-Math.log(mn))*(B-T);
+    const n=pts.length+1,x=i=>L+(n===1?0:i*(R-L)/(n-1));
+    const marcas=[0.5,1,2,5,10,20,50,100].filter(t=>t>=mn&&t<=mx);
+    let s=marcas.map(t=>`<line class="eje" x1="${L}" x2="${R}" y1="${y(t)}" y2="${y(t)}"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${fmt(t)} %</text>`).join("");
+    s+=`<polyline fill="none" stroke="var(--corte)" stroke-width="2" points="${pts.map((p,i)=>`${x(i)},${y(p[6])}`).join(" ")}"/>`;
+    const xp=x(n-1);
+    s+=`<rect x="${xp-9}" y="${y(e.lo)}" width="18" height="${Math.max(y(e.hi)-y(e.lo),3)}" rx="3" fill="var(--tinte)" stroke="var(--corte)"/><line x1="${xp-9}" x2="${xp+9}" y1="${y(e.ce)}" y2="${y(e.ce)}" stroke="var(--corte)" stroke-width="2.5"/>`;
+    s+=`<line x1="${x(n-2)}" x2="${xp}" y1="${y(pts[pts.length-1][6])}" y2="${y(e.ce)}" stroke="var(--corte)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    pts.forEach((p,i)=>{s+=`<circle cx="${x(i)}" cy="${y(p[6])}" r="5" fill="${p[7]?"var(--corte)":"var(--bg)"}" stroke="var(--corte)" stroke-width="2"/><circle data-i="${i}" cx="${x(i)}" cy="${y(p[6])}" r="16" fill="transparent"/>`});
+    s+=`<circle data-i="p" cx="${xp}" cy="${y(e.ce)}" r="16" fill="transparent"/>`;
+    const cada=w<480?2:1;
+    [...pts.map(p=>p[0]),"2027-II"].forEach((t,i)=>{if(i%cada===0||i===n-1)s+=`<text x="${x(i)}" y="${B+24}" text-anchor="${i===n-1?"end":i===0?"start":"middle"}"${i===n-1?' style="font-weight:700;fill:var(--corte)"':""}>${esc(t)}</text>`});
+    return s});
+  svg.addEventListener("pointermove",ev=>{const c=ev.target.closest("[data-i]");if(!c){tip.style.opacity=0;return}
+    const i=c.dataset.i,b=caja.getBoundingClientRect();
+    if(i==="p")tip.innerHTML=`<b>2027-II (predicción)</b><br>Corte esperado: top ${fmt(e.ce,2)} %<br>80 %: entre top ${fmt(e.lo,2)} y ${fmt(e.hi,2)} %<br>Vacantes supuestas: ${esc(e.v)}`;
+    else{const p=pts[+i];tip.innerHTML=`<b>${esc(p[0])}</b><br>Último ingresante: top ${fmt(p[6],2)} %<br>Puntaje mínimo: ${fmt(p[5],1)}<br>${p[1]} presentes · ${p[3]??"?"} vacantes${p[7]?"":"<br>Lo fijó el puntaje mínimo"}`}
+    tip.style.opacity=1;const cx=ev.clientX-b.left,cy=ev.clientY-b.top;
+    tip.style.left=Math.min(Math.max(cx-120,0),b.width-240)+"px";tip.style.top=Math.max(cy-110,0)+"px"});
+  svg.addEventListener("pointerleave",()=>tip.style.opacity=0);
+  caja.append(svg,tip);return caja}
+
+// ---------- ficha ----------
+function opcionesEscuela(){const a=state.area,sel=$("escuela");
+  const lista=E.filter(e=>e.a===a).sort((x,y)=>x.n.localeCompare(y.n,"es"));
+  sel.innerHTML=lista.map(e=>`<option value="${esc(e.c)}">${esc(e.n)}${e.g==="A-MED"?" (examen aparte)":""}</option>`).join("");
+  if(!lista.some(e=>e.c===state.cod))state.cod=lista[0].c;sel.value=state.cod;$("areaNom").textContent=AREAS[a]}
+function pintarFicha(){
+  $("modoPts").checked=state.modo==="pts";$("modoTop").checked=state.modo==="top";
+  $("et-valor").textContent=state.modo==="pts"?"Puntaje (0 a 2000)":"Tu puesto: top % de tu área";
+  $("ayudaValor").textContent=state.modo==="pts"?"De un simulacro o un examen anterior. Es orientativo: la dificultad del examen mueve los puntajes.":"Por ejemplo 5 si quedas en el 5 % mejor de tu área en los simulacros. Es la forma más precisa.";
+  $("valor").max=state.modo==="pts"?2000:100;
+  const e=E.find(z=>z.c===state.cod),v=parseFloat(String(state.valor).replace(",","."));
+  const res=$("resultado");res.innerHTML="";
+  const ok=isFinite(v)&&(state.modo==="pts"?v>=0&&v<=2000:v>0&&v<=100);
+  const r=tProb(ok?{escuela:e.c,[state.modo==="pts"?"puntaje":"posicion_top"]:v}:{escuela:e.c});
+  res.appendChild(reglaBloque(r));
+  const ej=document.createElement("p");ej.className="ejemplo";ej.textContent=state.toco?"":"Ficha de ejemplo: cámbiala con tus datos.";res.appendChild(ej);
+  if(ok){const a=tAlcance({grupo_examen:e.g,[state.modo==="pts"?"puntaje":"posicion_top"]:v}),f=alcanceFilas(a);
+    $("alcTit").textContent=f.hay?"Lo más exigente a tu alcance":"Tus mejores opciones en el grupo";
+    $("alcSub").textContent=f.hay?`${f.n} escuelas del grupo ${e.g} con 70 % o más; aquí las 6 que piden mejor puesto.`:`Ninguna escuela del grupo ${e.g} llega a 70 %; estas son las más altas.`;
+    $("alcance").innerHTML=f.html}
+  $("histTit").textContent="Cómo se movió el corte de "+e.n;
+  const ch=$("cajaHist");ch.innerHTML="";ch.appendChild(histBloque(tHist({escuela:e.c})));
+  guardar()}
+function iniciarFicha(){
+  $("areas").innerHTML=Object.keys(AREAS).map(a=>`<label style="margin:0"><input type="radio" name="area" value="${a}" id="area${a}" aria-label="Área ${a}: ${AREAS[a]}"><span>${a}</span></label>`).join("");
+  $("area"+state.area).checked=true;opcionesEscuela();$("valor").value=state.valor;
+  $("areas").addEventListener("change",ev=>{state.area=ev.target.value;state.toco=1;opcionesEscuela();pintarFicha()});
+  $("escuela").addEventListener("change",ev=>{state.cod=ev.target.value;state.toco=1;pintarFicha()});
+  document.querySelectorAll("input[name=modo]").forEach(i=>i.addEventListener("change",()=>{state.modo=i.value;state.toco=1;
+    state.valor=state.modo==="pts"?"1150":"5";$("valor").value=state.valor;pintarFicha()}));
+  $("valor").addEventListener("input",ev=>{state.valor=ev.target.value;state.toco=1;pintarFicha()});
+  $("ficha").addEventListener("submit",ev=>ev.preventDefault());
+  $("aAsesor").addEventListener("click",()=>{const e=E.find(z=>z.c===state.cod);
+    const dato=state.modo==="pts"?`saqué ${state.valor} puntos`:`estoy en el top ${state.valor} % de mi área`;
+    preguntar(`Postulo a ${e.n} (código ${e.c}, área ${e.a}) y ${dato}. ¿Me alcanza?`);$("asesor").scrollIntoView({behavior:"smooth"})});
+  pintarFicha()}
+
+// ---------- asesor ----------
+const REGLAS=`Eres el asesor de admisión del proyecto "Predictor de ingreso UNMSM" (un proyecto independiente, no de la universidad). Ayudas a postulantes de San Marcos (sede Lima, examen general) a entender sus chances de ingresar en el examen 2027-II y a elegir escuela con datos. Hoy es diciembre de 2026.
+
+Cómo trabajas:
+- Todo número que digas sale de una herramienta. No inventes ni estimes probabilidades, puntajes o vacantes. Si no hay herramienta para algo, dilo.
+- Si el nombre de la escuela es ambiguo ("medicina" puede ser Medicina humana o Veterinaria; "sistemas" puede ser Ing. de sistemas o Transporte y sistemas ferroviarios), búscala y confirma. Si es obvia, elige la más probable y dilo.
+- Necesitas su posición (top % de su área) o un puntaje. Un puntaje de simulacro de academia es orientativo: no se califica igual que el examen real.
+- Medicina humana rinde un examen aparte (grupo A-MED).
+
+La idea central: el puntaje solo dice poco, porque la dificultad de cada examen mueve todos los puntajes de un área unos ±94 puntos; la posición frente a los demás sí dice. Cuando respondas con un puntaje, menciona el rango de posición que implica.
+
+Incertidumbre: usa el nivel que devuelve la herramienta (muy probable, probable, incierto, poco probable, muy poco probable) con el porcentaje redondeado. Nunca digas "seguro" ni "imposible". Las vacantes y el puntaje mínimo de 2027-II son supuestos hasta que salga el reglamento (alrededor de enero de 2027): menciónalo una vez por conversación. Debajo del puntaje mínimo la probabilidad es cero por reglamento.
+
+Si las chances son bajas, consulta escuelas_por_posicion y sugiere 2 o 3 alternativas afines del mismo grupo, con sus probabilidades. Para ver cómo cambió una escuela, usa historial_escuela.
+
+La página dibuja debajo de tu respuesta lo que devuelven las herramientas (la regla con tu posición y el corte, las escuelas a tu alcance, el historial). No repitas todas esas cifras: da la conclusión y la cifra clave, y explica lo que el gráfico no dice.
+
+Estilo: español peruano, tuteo, cálido y directo. Unas 120 palabras, texto plano sin tablas ni encabezados; usa guiones solo si comparas escuelas. Primero la respuesta, luego el porqué.
+
+Límites: no tienes datos de personas, ni de otras sedes o modalidades (CEPUSM, traslados, etc.). Para trámites, fechas o pagos, recomienda la web oficial de admisión.`;
+
+let sample=null,conHerr=false,ctl=null,ocupado=false;
+const EJEMPLOS=["Saqué 1150 en mi simulacro y postulo a Ingeniería de Sistemas. ¿Me alcanza?","Quiero Medicina y en los simulacros quedo en el 3 % superior. ¿Qué tan probable es?","Estoy en el top 10 % del área D. ¿A qué escuelas tengo buenas chances?","¿Cómo ha cambiado el corte de Psicología en los últimos años?"];
+function textoA(el,t){el.innerHTML="";let ul=null;
+  String(t).replace(/\*\*/g,"").split(/\n+/).forEach(l=>{const s=l.trim();if(!s)return;
+    if(/^[-•*]\s+/.test(s)){if(!ul){ul=document.createElement("ul");el.appendChild(ul)}const li=document.createElement("li");li.textContent=s.replace(/^[-•*]\s+/,"");ul.appendChild(li)}
+    else{ul=null;const p=document.createElement("p");p.textContent=s.replace(/^#+\s*/,"");el.appendChild(p)}})}
+function piezasA(el,piezas){
+  const ult=n=>[...piezas].reverse().find(p=>p[0]===n);
+  const pr=[...piezas].reverse().find(p=>p[0]==="probabilidad_ingreso"&&(p[1].con_tu_puntaje||p[1].con_tu_posicion))||ult("probabilidad_ingreso");
+  [[pr,reglaBloque],[ult("escuelas_por_posicion"),alcanceBloque],[ult("historial_escuela"),r=>{const d=document.createElement("div");d.innerHTML=`<h3>Cómo se movió el corte de ${esc(r.escuela)}</h3>`;d.appendChild(histBloque(r));return d}]]
+  .forEach(([p,f])=>{if(p&&!p[1].error){const w=document.createElement("div");w.className="pieza";w.appendChild(f(p[1]));el.appendChild(w)}})}
+function burbuja(m){const d=document.createElement("div");d.className="msg "+(m.rol==="user"?"yo":"ia");
+  const t=document.createElement("div");d.appendChild(t);if(m.rol==="user")t.textContent=m.texto;else textoA(t,m.texto);
+  if(m.piezas)piezasA(d,m.piezas);$("mensajes").appendChild(d);return d}
+function pintarChat(){$("mensajes").innerHTML="";state.chat.forEach(burbuja);
+  $("ejemplos").hidden=state.chat.length>0;$("limpiar").hidden=!state.chat.length}
+function mensajeError(e){const c=e&&e.code;
+  if(c==="not_granted"||c==="sampling_disabled"||c==="not_declared"||c==="capability_disabled")return "No se pudo usar tu cuenta de Claude en esta página. La ficha de arriba sigue funcionando.";
+  if(c==="rate_limited")return e.reason==="usage_limit"?"Llegaste al límite de uso de tu cuenta de Claude por ahora. Prueba más tarde; la ficha sigue funcionando.":"Demasiadas preguntas seguidas. Espera un momento y vuelve a enviar.";
+  if(c==="session_expired")return "Tu sesión de Claude venció. Vuelve a entrar y envía de nuevo.";
+  if(c==="refused")return "El asesor no respondió esa pregunta. Prueba a escribirla de otra forma.";
+  if(c==="prompt_too_large")return "La conversación es muy larga. Empieza una nueva.";
+  return "Se cortó la conexión con el asesor. Vuelve a enviar tu pregunta."}
+async function preguntar(texto){texto=String(texto||"").trim();if(!texto||ocupado)return;
+  if(!sample){$("sinIA").style.display="block";return}
+  ocupado=true;$("btnEnviar").disabled=true;$("btnParar").hidden=false;$("pregunta").value="";
+  state.chat.push({rol:"user",texto});pintarChat();
+  const d=document.createElement("div");d.className="msg ia";const t=document.createElement("div"),est=document.createElement("div");
+  est.className="estado";est.textContent="Pensando…";d.append(est,t);$("mensajes").appendChild(d);
+  const piezas=[];
+  const tools=TOOLS.map(x=>({name:x.name,description:x.description,inputSchema:x.inputSchema,
+    execute:inp=>{est.textContent=x.etiqueta+"…";const r=x.fn(inp||{});if(!r.error)piezas.push([x.name,r]);return r}}));
+  const turnos=state.chat.slice(-12).map(m=>({role:m.rol,content:m.texto}));
+  let reglas=REGLAS;
+  if(!conHerr){const e=E.find(z=>z.c===state.cod),v=state.valor,k=state.modo==="pts"?"puntaje":"posicion_top";
+    reglas+=`\n\nEn esta vista no puedes llamar herramientas. Solo puedes usar estas cifras, calculadas por el modelo para la ficha actual del postulante; si pregunta por otra escuela, pídele que la elija en la ficha:\n`+JSON.stringify({probabilidad:tProb({escuela:e.c,[k]:v}),alcance:tAlcance({grupo_examen:e.g,[k]:v,probabilidad_minima:0.4})});
+    piezas.push(["probabilidad_ingreso",tProb({escuela:e.c,[k]:v})])}
+  ctl=new AbortController();
+  try{const op={signal:ctl.signal,cache:false,onText:({text})=>{est.textContent="";textoA(t,text)}};
+    if(conHerr)op.tools=tools;
+    const {text,truncated}=await sample([{role:"user",content:reglas},...turnos],op);
+    state.chat.push({rol:"assistant",texto:text+(truncated?"\n(Respuesta cortada: pregunta algo más concreto.)":""),piezas});
+    pintarChat()}
+  catch(e){d.remove();state.chat.pop();pintarChat();
+    if(e&&e.code!=="cancelled"){const m=document.createElement("div");m.className="msg ia";m.innerHTML=`<p class="estado"></p>`;m.firstChild.textContent=mensajeError(e);$("mensajes").appendChild(m)}
+    $("pregunta").value=texto}
+  finally{ocupado=false;$("btnEnviar").disabled=false;$("btnParar").hidden=true;guardar()}}
+function iniciarChat(){
+  $("ejemplos").innerHTML=EJEMPLOS.map((x,i)=>`<button type="button" data-i="${i}">${esc(x)}</button>`).join("");
+  $("ejemplos").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)preguntar(EJEMPLOS[+b.dataset.i])});
+  $("enviar").addEventListener("submit",ev=>{ev.preventDefault();preguntar($("pregunta").value)});
+  $("pregunta").addEventListener("keydown",ev=>{if(ev.key==="Enter"&&!ev.shiftKey){ev.preventDefault();preguntar($("pregunta").value)}});
+  $("btnParar").addEventListener("click",()=>ctl&&ctl.abort());
+  $("limpiar").addEventListener("click",()=>{state.chat=[];pintarChat();guardar()});
+  pintarChat();
+  const c=window.claude;
+  if(!c||!c.use){$("sinIA").style.display="block";return}
+  c.use("sample").then(async s=>{sample=s;if(!s){$("sinIA").style.display="block";return}
+    const lim=await s.limits().catch(()=>null);conHerr=!!(lim&&lim.tools)}).catch(()=>{$("sinIA").style.display="block"})}
+
+// ---------- cómo se hizo ----------
+function barras(){const mx=Math.max(...BRIER.map(b=>b[1]));
+  $("barras").innerHTML=BRIER.map(([n,v,g])=>`<div class="${g?"gana":""}"><span>${esc(n)}</span><i style="width:${v/mx*100}%"></i><b>${v.toLocaleString("es",{minimumFractionDigits:4})}</b></div>`).join("")}
+
+// ---------- estado entre versiones ----------
+function guardar(){try{window.claude?.hot?.snapshot?.(()=>state)}catch(_){}}
+async function arrancar(prev){
+  try{const r=await fetch("datos.json");D=await r.json()}catch(_){$("resultado").textContent="No se pudieron cargar los datos del modelo. Recarga la página.";return}
+  E=D.esc.map(e=>({...e,k:norm(e.n)}));
+  if(prev&&prev.cod)state={...state,...prev};
+  barras();iniciarFicha();iniciarChat()}
+const h=window.claude?.hot;
+if(h&&h.ready)h.ready(d=>arrancar(d||{}));else arrancar(h?.data??{});
+}
+</script>
+</body>
+</html>

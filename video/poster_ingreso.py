@@ -243,106 +243,51 @@ def fotograma(t):
         RC(PX0 + PW / 2 - 52, PY0 + BIS + 8 + dy, PX0 + PW / 2 + 52, PY0 + BIS + 32 + dy, (24, 22, 22), a, 12)   # isla
 
     # ===== notas junto al celular =====
-    notas = [(5.2, 300, "La regla", "tu posición frente al corte\nesperado de la escuela"),
-             (9.4, 700, "Alternativas reales", "lo más exigente que\naún está a tu alcance")]
+    notas = [(5.2, 300, "La regla", "tu puesto frente al\ncorte de la escuela"),
+             (9.4, 700, "Alternativas reales", "lo más exigente\na tu alcance")]
     for t0, y, tit, desc in notas:
         ai, dyi = sube(t, t0, 0.7)
-        T(1395, y + dyi, tit, serif(25, 450, True), TINTA, ai, anchor="ra")
-        T(1395, y + 34 + dyi, desc, sans(14.5), TINTA2, ai, anchor="ra", sp=4)
-        LN(1395 - 46 * ai, y + 92 + dyi, 1395, y + 92 + dyi, ORO, ai, 2.5)
+        T(1395, y + dyi, tit, serif(34, 450, True), TINTA, ai, anchor="ra")
+        T(1395, y + 44 + dyi, desc, sans(19), TINTA2, ai, anchor="ra", sp=6)
+        LN(1395 - 56 * ai, y + 116 + dyi, 1395, y + 116 + dyi, ORO, ai, 3)
 
     # ===== encabezado =====
     a, dy = sube(t, 0.2)
-    TRK(X, 58 + dy, "DATA SCIENCE  ·  ADMISIÓN SAN MARCOS  ·  AGENTE DE IA", sans(14, 600), ORO, a, 2.6)
+    TRK(X, 62 + dy, "DATA SCIENCE  ·  ADMISIÓN SAN MARCOS", sans(17, 600), ORO, a, 2.6)
     a, dy = sube(t, 0.35)
-    RICO(X, 150 + dy, [("Tu puntaje no dice cuánto te falta;", serif(54, 400), CREMA)], a)
+    RICO(X, 172 + dy, [("Tu puntaje no dice cuánto", serif(68, 400), CREMA)], a)
     a, dy = sube(t, 0.45)
-    RICO(X, 212 + dy, [("tu posición, sí.", serif(54, 400, True), ORO)], a)
+    RICO(X, 252 + dy, [("te falta; ", serif(68, 400), CREMA), ("tu posición, sí.", serif(68, 400, True), ORO)], a)
     a, dy = sube(t, 0.6)
-    T(X, 236 + dy, "Un agente de IA que estima tu probabilidad de ingresar a San Marcos 2027-II\ncon un modelo entrenado en los resultados de 9 exámenes.",
-      sans(18), GRIS, a, sp=4)
-    a, _ = sube(t, 0.8)
-    LN(X, 304, X + (XR - X) * a, 304, LINEA, 1)
+    T(X, 290 + dy, "Un agente de IA calcula tu probabilidad de ingresar\na San Marcos 2027-II, escuela por escuela.", sans(24), GRIS, a, sp=8)
 
-    # ===== 01 · target =====
-    a, dy = sube(t, 1.5)
-    rotulo(X, 324 + dy, "01  ·  EL TARGET", a)
-    RC(X, 352 + dy, 540, 398 + dy, CAJA, a, 6, LINEA)
-    RC(X, 352 + dy, X + 4, 398 + dy, ORO, a)
-    T(X + 20, 375 + dy, "y = log(1 − percentil del corte)", mono(17, True), CREMA, a, anchor="lm")
-    puntos = [("Por posición: ", "la dificultad mueve ±94 pts."),
-              ("Sin censura: ", "fuera los cortes fijados por el piso."),
-              ("Modela el cambio: ", "frente al proceso anterior.")]
-    for i, (b, r_) in enumerate(puntos):
-        ai, dyi = sube(t, 1.7 + 0.12 * i, 0.6)
-        y = 422 + 40 * i + dyi
-        CIR(X + 4, y + 10, 3.2, ORO, ai)
-        T(X + 18, y, b, sans(15, 600), CREMA, ai)
-        T(X + 18 + TW(b, sans(15, 600)), y, r_, sans(15), GRIS, ai)
+    # ===== tres cifras =====
+    cifras = [("201 517", "postulantes de\n9 exámenes"), ("13", "modelos\ncomparados"), ("−33 %", "de error frente a\nrepetir el último corte")]
+    for i, (n, d) in enumerate(cifras):
+        ai, dyi = sube(t, 1.4 + 0.2 * i, 0.8)
+        x = X + 330 * i
+        RICO(x, 470 + dyi, [(n, serif(64, 420), ORO if i == 2 else CREMA)], ai)
+        T(x, 486 + dyi, d, sans(20), GRIS, ai, sp=5)
 
-    # ===== 02 · lo que se hizo =====
-    X2 = 590
-    a, dy = sube(t, 2.1)
-    rotulo(X2, 324 + dy, "02  ·  LO QUE SE HIZO", a)
-    N, U = serif(29, 450), sans(16, 500)
-    pasos = [([("201 517", N, CREMA), (" postulantes", U, GRIS)], "Scraping: ", "9 exámenes, 2023-II a 2027-I"),
-             ([("570", N, CREMA), (" cortes", U, GRIS)], "Escuela × proceso: ", "sin nombres, solo agregados"),
-             ([("13", N, CREMA), (" modelos comparados", U, GRIS)], "Reglas, regresión, ", "RF, XGBoost, LightGBM…"),
-             ([("5", N, CREMA), (" exámenes de prueba", U, GRIS)], "Validación en el tiempo: ", "nunca ve el futuro")]
-    for i, (num, tit, desc) in enumerate(pasos):
-        ai, dyi = sube(t, 2.3 + 0.15 * i, 0.7)
-        y = 350 + 54 * i + dyi
-        RICO(X2, y + 26, num, ai)
-        T(X2, y + 33, tit, sans(14, 600), CREMA, ai)
-        T(X2 + TW(tit, sans(14, 600)), y + 33, desc, sans(14), GRIS, ai)
-
-    a, _ = sube(t, 3.0)
-    LN(X, 572, X + (XR - X) * a, 572, LINEA, 1)
-
-    # ===== 03 · comparación =====
-    a, dy = sube(t, 3.1)
-    rotulo(X, 592 + dy, "03  ·  COMPARACIÓN", a)
-    T(X, 613 + dy, "error al predecir el corte (RMSE, escala log) en 347 cortes\nfuera de muestra · menor es mejor", sans(13), GRIS2, a, sp=2)
-    for i, (nom, v) in enumerate(BRIER):
-        t0 = 3.25 + 0.08 * i
+    # ===== comparación (3 barras) =====
+    a, dy = sube(t, 2.9)
+    T(X, 616 + dy, "Error al predecir el corte de cada escuela", sans(24, 600), CREMA, a)
+    T(X, 652 + dy, "en 5 exámenes que el modelo no vio · menor es mejor", sans(18), GRIS2, a)
+    barras = [("Repetir el último corte", 0.563, False), ("XGBoost", 0.470, False), ("Mi modelo: 2 variables", 0.378, True)]
+    for i, (nom, v, gana) in enumerate(barras):
+        t0 = 3.1 + 0.12 * i
         ai, _ = sube(t, t0, 0.6)
-        y = 664 + 42 * i
-        gana = nom == GANA
-        T(X, y + 11, nom, sans(14, 600 if gana else 400), CREMA if gana else GRIS, ai, anchor="lm")
-        largo = 180 * v / 0.58 * suave((t - t0) / 0.9)
-        RC(X + 172, y + 1, X + 172 + max(largo, 5), y + 21, ORO if gana else BARRA, ai, 3)
-        T(X + 172 + largo + 9, y + 11, coma(v, 3), mono(13, gana), ORO if gana else GRIS, ai, anchor="lm")
+        y = 712 + 66 * i
+        T(X, y + 19, nom, sans(22, 600 if gana else 400), CREMA if gana else GRIS, ai, anchor="lm")
+        largo = 380 * v / 0.563 * suave((t - t0) / 0.9)
+        RC(X + 290, y + 2, X + 290 + max(largo, 5), y + 36, ORO if gana else BARRA, ai, 4)
+        T(X + 290 + largo + 14, y + 19, coma(v, 3), serif(28, 450), ORO if gana else GRIS, ai, anchor="lm")
 
-    # ===== 04 · cuánto hay que quedar =====
-    a, dy = sube(t, 3.7)
-    rotulo(X2, 592 + dy, "04  ·  PARA 80 % DE PROBABILIDAD", a)
-    tiles = [("MEDICINA", "1,5 %", "1341 – 1444 pts", True), ("ING. DE SISTEMAS", "2,6 %", "1131 – 1346 pts", False),
-             ("DERECHO", "3,4 %", "1149 – 1342 pts", False), ("PSICOLOGÍA", "6,8 %", "994 – 1143 pts", False)]
-    for i, (lab, val, desc, dest) in enumerate(tiles):
-        ai, dyi = sube(t, 3.85 + 0.12 * i, 0.7)
-        x = X2 + 228 * (i % 2)
-        y = 620 + 116 * (i // 2) + dyi
-        RC(x, y, x + 214, y + 104, CAJA, ai, 8, LINEA)
-        TRK(x + 16, y + 12, lab, sans(12, 600), GRIS, ai, 2)
-        RICO(x + 14, y + 72, [("top ", sans(15, 500), GRIS), (val, serif(42, 450), ORO if dest else CREMA)], ai)
-        T(x + 16, y + 80, desc, sans(12.5), GRIS, ai)
-
-    a, _ = sube(t, 4.5)
-    LN(X, 870, X + (XR - X) * a, 870, LINEA, 1)
-
-    # ===== hallazgos =====
-    hall = [([("−33 %", serif(40, 420), ORO)], "error al predecir el corte (RMSE)\nfrente a repetir el último"),
-            ([("±94", serif(40, 420), CREMA), (" pts", sans(18, 500), GRIS)], "lo que la dificultad del examen\nmueve a todo un área"),
-            ([("2", serif(40, 420), ORO), (" variables", sans(18, 500), GRIS)], "vacantes y rebote: le ganaron\na los modelos de ML")]
-    for i, (num, desc) in enumerate(hall):
-        ai, dyi = sube(t, 4.6 + 0.2 * i, 0.8)
-        x = X + 320 * i
-        RICO(x, 928 + dyi, num, ai)
-        T(x, 940 + dyi, desc, sans(14), GRIS, ai, sp=3)
-
+    a, _ = sube(t, 4.6)
+    T(X, 960, "Por qué la posición: la dificultad del examen mueve ±94 puntos a toda un área.", sans(20), GRIS, a)
     a, _ = sube(t, 5.4)
-    T(X, 1046, "Datos públicos: resultados de admisión UNMSM 2023-II a 2027-I (solo agregados)  ·  Python · scikit-learn · Claude",
-      sans(12), GRIS2, a)
+    T(X, 1040, "Datos públicos de admisión UNMSM 2023-II a 2027-I, solo agregados por escuela  ·  Python · scikit-learn · Claude",
+      sans(14), GRIS2, a)
 
     return img.resize((W, H), Image.LANCZOS)
 

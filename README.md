@@ -10,20 +10,22 @@ Este proyecto predice, para cada escuela de San Marcos (sede Lima), **en qué po
 
 El modelo es una regresión: predice el puesto del último ingresante de cada escuela. Se evalúa como regresión sobre los 347 cortes de prueba, y después la probabilidad que genera para 124 mil postulantes.
 
-| Modelo | RMSE (log) | MAE (log) | Error mediano del corte | R² | Brier |
+| Modelo | RMSE (log) | MAE (log) | Error mediano del corte | R² del cambio | Brier |
 |---|---|---|---|---|---|
-| Repetir el último corte | 0,563 | 0,435 | 34 % | 0,65 | 0,0342 |
-| XGBoost | 0,470 | 0,344 | 25 % | 0,76 | 0,0248 |
-| LightGBM | 0,468 | 0,344 | 24 % | 0,76 | 0,0240 |
-| Random Forest | 0,463 | 0,337 | 24 % | 0,77 | 0,0238 |
-| Elastic Net | 0,387 | 0,289 | 21 % | 0,84 | 0,0219 |
-| **Regresión lineal reducida (modelo final)** | **0,378** | **0,291** | **23 %** | **0,84** | **0,0220** |
+| Repetir el último corte | 0,563 | 0,435 | 34 % | 0,00 | 0,0342 |
+| XGBoost | 0,470 | 0,344 | 25 % | 0,30 | 0,0248 |
+| LightGBM | 0,468 | 0,344 | 24 % | 0,31 | 0,0240 |
+| Random Forest | 0,463 | 0,337 | 24 % | 0,32 | 0,0238 |
+| Elastic Net | 0,387 | 0,289 | 21 % | 0,53 | 0,0219 |
+| **Regresión lineal reducida (modelo final)** | **0,378** | **0,291** | **23 %** | **0,55** | **0,0220** |
 
-- **33 % menos RMSE** que repetir el último corte, y 36 % menos error en la probabilidad (Brier). El R² de 0,84 incluye la diferencia entre escuelas, que es fácil; sobre el cambio del corte de un examen a otro, el modelo explica cerca del 55 % (repetir el último corte, 0 %).
+- **33 % menos RMSE** que repetir el último corte, y 36 % menos error en la probabilidad de cada postulante (Brier).
+- El R² se mide sobre el cambio del corte de un examen a otro, que es lo difícil de predecir: el modelo explica el 55 % de ese cambio y repetir el último corte, nada.
+- Error mediano del 23 %: si el corte real es el top 10 %, el modelo suele decir entre 7,7 % y 12,3 %.
 - Intervalos: el del 80 % cubre el 76 % de los cortes y el del 95 % el 89 %. Las colas son algo más pesadas que la normal.
-- Elastic Net empata con el modelo final (el intervalo bootstrap de la diferencia cruza el cero). Por la regla de selección, fijada antes de comparar, gana el más simple: **2 variables** (cambio de vacantes y rebote del corte anterior).
+- Elastic Net empata con el modelo final: tiene algo menos de MAE y más RMSE, y el intervalo bootstrap de la diferencia cruza el cero. Por la regla de selección, fijada antes de comparar, gana el más simple: **2 variables** (cambio de vacantes y rebote del corte anterior).
 - Los modelos de árboles pierden: con unas 350 filas de entrenamiento y una relación casi lineal (el doble de vacantes deja entrar casi el doble de la fracción del área), no hay nada no lineal que aprender.
-- AUC, Gini y KS no sirven para elegir aquí: dentro de una escuela el orden lo da el puntaje mismo, y todos los modelos sacan AUC de 0,98 a 0,99 (`resultados/metricas_clasificacion.csv`). Lo que importa es que la probabilidad esté calibrada. El modelo final espera un 6 % más de ingresantes que los reales.
+- El modelo final espera un 6 % más de ingresantes que los reales: sus probabilidades pecan un poco de optimistas.
 
 **Para 80 % de probabilidad en 2027-II** hay que quedar en el top 1,5 % del grupo de Medicina, 2,6 % para Ing. de Sistemas, 3,4 % para Derecho y 6,8 % para Psicología.
 

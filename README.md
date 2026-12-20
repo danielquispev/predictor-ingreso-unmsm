@@ -2,6 +2,8 @@
 
 ![Póster del proyecto](video/poster_ingreso.png)
 
+**Pruébalo:** https://claude.ai/artifact/XRUAzdYqJqBB5gVq7he7bg (la ficha funciona para todos; el chat con el asesor usa tu cuenta de Claude)
+
 Un postulante suele medir su avance por el puntaje del simulacro. Pero el puntaje que necesitas cambia con cada examen: la dificultad mueve todos los puntajes de un área alrededor de **±94 puntos**. Lo que no cambia es la **posición**: cuántos postulantes de tu área quedan por encima de ti.
 
 Este proyecto predice, para cada escuela de San Marcos (sede Lima), **en qué posición de su área quedará el último ingresante** del examen 2027-II, y con eso calcula la **probabilidad de ingreso** de un postulante según su puntaje o su puesto. Encima del modelo hay un **agente de IA** con el que el postulante conversa: Claude decide qué consultar y explica, y cada número sale del modelo.
@@ -45,7 +47,7 @@ El modelo es una regresión: predice el puesto del último ingresante de cada es
 
 ## El agente
 
-`agente/` contiene la app (Streamlit) y el agente:
+La versión pública es una página web (`web/`): la ficha calcula en el navegador y el asesor es Claude con las mismas herramientas, usando la cuenta de quien la abre. `agente/` tiene la versión en Streamlit con la API de Claude:
 
 - `herramientas.py`: los cálculos, deterministas y probados contra el notebook 05 (buscar escuela, probabilidad por posición o puntaje, escuelas de tu grupo ordenadas por probabilidad, historial de cortes).
 - `asesor.py`: el agente sobre la API de Claude, con un bucle de herramientas. Claude conversa y elige qué consultar; no puede inventar cifras.

@@ -152,7 +152,14 @@ KM = SW / 390
 INICIO = Image.open(OUT / "movil_inicio.png").convert("RGB")
 RESP = Image.open(OUT / "movil_respuesta.png").convert("RGB")
 _esc = Image.open(OUT / "escudo" / "escudo.png").convert("RGBA")
-ESCUDO = _esc.resize((round(_esc.width * 70 * S / _esc.height), 70 * S), Image.LANCZOS)  # sello: afiliación del autor
+# Marca de agua: el dibujo del escudo (sus trazos, no la silueta) en dorado tenue, cruzando la diagonal
+_h = 860 * S
+_sello = _esc.resize((round(_esc.width * _h / _esc.height), _h), Image.LANCZOS)
+_tinta = np.asarray(_sello.convert("L"), np.float32)
+_alfa = np.asarray(_sello.getchannel("A"), np.float32) / 255
+_m = _alfa * (8 + 0.24 * (255 - _tinta))          # trazos oscuros = más marca
+MARCA = Image.new("L", (W * S, H * S), 0)
+MARCA.paste(Image.fromarray(np.clip(_m, 0, 255).astype(np.uint8), "L"), (905 * S, 120 * S))
 _esc = {}
 def escalada(im, clave):
     if clave not in _esc:
@@ -189,13 +196,13 @@ def fotograma(t):
         ImageDraw.Draw(m).polygon([(diag_x(0, off) * S, 0), (W * S, 0), (W * S, H * S), (diag_x(H, off) * S, H * S)], fill=255)
         img.paste(PANEL, (0, 0), m)
         D.line([(diag_x(0, off) * S, 0), (diag_x(H, off) * S, H * S)], fill=col(ORO), width=5 * S)
+    pm = io((t - 0.6) / 1.4)
+    if pm > 0:
+        img.paste(Image.new("RGB", img.size, col(ORO)), (0, 0), MARCA.point(lambda v: int(v * pm)))
 
     a, dy = sube(t, 0.9)
     T(1840, 46 + dy, "Daniel Quispe Villena", sans(19, 600), TINTA, a, anchor="ra")
     T(1840, 74 + dy, "Estadística · UNMSM", sans(15), TINTA2, a, anchor="ra")
-    if a > 0:  # escudo junto al nombre: indica dónde estudia el autor, no que el proyecto sea de la UNMSM
-        ma = ESCUDO.getchannel("A").point(lambda v: int(v * a))
-        img.paste(ESCUDO.convert("RGB"), (int(1588 * S), int((38 + dy) * S)), ma)
 
     # ===== celular con la app =====
     a, dy = sube(t, 0.9, 1.1)
@@ -247,8 +254,7 @@ def fotograma(t):
 
     # ===== notas junto al celular =====
     notas = [(5.2, 300, "La regla", "tu posición frente al corte\nesperado de la escuela"),
-             (6.0, 520, "Con tus números", "cada cifra sale del modelo;\nla IA solo conversa"),
-             (9.4, 760, "Alternativas reales", "lo más exigente que\naún está a tu alcance")]
+             (9.4, 700, "Alternativas reales", "lo más exigente que\naún está a tu alcance")]
     for t0, y, tit, desc in notas:
         ai, dyi = sube(t, t0, 0.7)
         T(1395, y + dyi, tit, serif(25, 450, True), TINTA, ai, anchor="ra")

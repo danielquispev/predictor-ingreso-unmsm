@@ -243,15 +243,17 @@ def fotograma(t):
         RC(PX0 + PW / 2 - 52, PY0 + BIS + 8 + dy, PX0 + PW / 2 + 52, PY0 + BIS + 32 + dy, (24, 22, 22), a, 12)   # isla
 
     # ===== notas junto al celular =====
-    notas = [(5.2, 270, "La regla", "tu puesto frente al\ncorte de la escuela"),
-             (6.6, 490, "Para 80 %", "Medicina: top 1,5 %\nSistemas: top 2,6 %\nDerecho: top 3,4 %"),
-             (9.4, 760, "Alternativas reales", "lo más exigente\na tu alcance")]
+    notas = [(1.8, 236, "1 · Tu puntaje", "pasa a ser tu puesto\nen tu área"),
+             (3.0, 386, "2 · El corte", "el modelo predice el\npuesto del último que entra"),
+             (4.4, 536, "3 · Tu probabilidad", "qué tan probable es que\nquedes por encima: 22 %"),
+             (6.6, 686, "Para 80 %", "Medicina: top 1,5 %\nSistemas: top 2,6 %\nDerecho: top 3,4 %"),
+             (9.4, 866, "Alternativas", "lo más exigente\na tu alcance")]
     for t0, y, tit, desc in notas:
         ai, dyi = sube(t, t0, 0.7)
-        T(1395, y + dyi, tit, serif(34, 450, True), TINTA, ai, anchor="ra")
-        T(1395, y + 44 + dyi, desc, sans(19), TINTA2, ai, anchor="ra", sp=6)
-        yl = y + 92 + 26 * desc.count("\n") + dyi
-        LN(1395 - 56 * ai, yl, 1395, yl, ORO, ai, 3)
+        T(1404, y + dyi, tit, serif(29, 450, True), TINTA, ai, anchor="ra")
+        T(1404, y + 40 + dyi, desc, sans(18), TINTA2, ai, anchor="ra", sp=5)
+        yl = y + 40 + 24 * (desc.count("\n") + 1) + 14 + dyi
+        LN(1404 - 44 * ai, yl, 1404, yl, ORO, ai, 3)
 
     # ===== encabezado =====
     a, dy = sube(t, 0.2)
@@ -261,7 +263,7 @@ def fotograma(t):
     a, dy = sube(t, 0.45)
     RICO(X, 252 + dy, [("te falta; ", serif(68, 400), CREMA), ("tu posición, sí.", serif(68, 400, True), ORO)], a)
     a, dy = sube(t, 0.6)
-    T(X, 290 + dy, "Un agente de IA calcula tu probabilidad de ingresar\na San Marcos 2027-II, escuela por escuela.", sans(24), GRIS, a, sp=8)
+    T(X, 290 + dy, "Pones tu puntaje y un agente de IA te dice tu probabilidad\nde ingresar a San Marcos 2027-II, escuela por escuela.", sans(24), GRIS, a, sp=8)
 
     # ===== tres cifras =====
     cifras = [("201 517", "postulantes de\n9 exámenes"), ("13", "modelos\ncomparados"), ("−33 %", "de error frente a\nrepetir el último corte")]
@@ -273,17 +275,19 @@ def fotograma(t):
 
     # ===== comparación (3 barras) =====
     a, dy = sube(t, 2.9)
-    T(X, 616 + dy, "Error al predecir el corte de cada escuela", sans(24, 600), CREMA, a)
-    T(X, 652 + dy, "en 5 exámenes que el modelo no vio · menor es mejor", sans(18), GRIS2, a)
-    barras = [("Repetir el último corte", 0.563, False), ("XGBoost", 0.470, False), ("Regresión lineal", 0.378, True)]
+    T(X, 592 + dy, "Error al predecir el corte de cada escuela", sans(24, 600), CREMA, a)
+    T(X, 626 + dy, "RMSE en 5 exámenes que el modelo no vio · menor es mejor", sans(18), GRIS2, a)
+    barras = [("Repetir el último corte", 0.563, False), ("SVR", 0.511, False), ("XGBoost", 0.470, False),
+              ("LightGBM", 0.468, False), ("CatBoost", 0.466, False), ("Random Forest", 0.463, False),
+              ("Elastic Net", 0.387, False), ("Regresión lineal", 0.378, True)]
     for i, (nom, v, gana) in enumerate(barras):
-        t0 = 3.1 + 0.12 * i
+        t0 = 3.1 + 0.07 * i
         ai, _ = sube(t, t0, 0.6)
-        y = 712 + 66 * i
-        T(X, y + 19, nom, sans(22, 600 if gana else 400), CREMA if gana else GRIS, ai, anchor="lm")
-        largo = 380 * v / 0.563 * suave((t - t0) / 0.9)
-        RC(X + 290, y + 2, X + 290 + max(largo, 5), y + 36, ORO if gana else BARRA, ai, 4)
-        T(X + 290 + largo + 14, y + 19, coma(v, 3), serif(28, 450), ORO if gana else GRIS, ai, anchor="lm")
+        y = 666 + 30 * i
+        T(X, y + 11, nom, sans(19, 600 if gana else 400), CREMA if gana else GRIS, ai, anchor="lm")
+        largo = 400 * v / 0.563 * suave((t - t0) / 0.9)
+        RC(X + 250, y + 1, X + 250 + max(largo, 5), y + 21, ORO if gana else BARRA, ai, 3)
+        T(X + 250 + largo + 12, y + 11, coma(v, 3), serif(22, 450), ORO if gana else GRIS, ai, anchor="lm")
 
     a, _ = sube(t, 4.4)
     RICO(X, 950, [("El modelo: ", sans(20, 600), CREMA), ("regresión lineal con 2 variables, el cambio de vacantes y el rebote del corte.", sans(20), GRIS)], a)

@@ -243,13 +243,15 @@ def fotograma(t):
         RC(PX0 + PW / 2 - 52, PY0 + BIS + 8 + dy, PX0 + PW / 2 + 52, PY0 + BIS + 32 + dy, (24, 22, 22), a, 12)   # isla
 
     # ===== notas junto al celular =====
-    notas = [(5.2, 300, "La regla", "tu puesto frente al\ncorte de la escuela"),
-             (9.4, 700, "Alternativas reales", "lo más exigente\na tu alcance")]
+    notas = [(5.2, 270, "La regla", "tu puesto frente al\ncorte de la escuela"),
+             (6.6, 490, "Para 80 %", "Medicina: top 1,5 %\nSistemas: top 2,6 %\nDerecho: top 3,4 %"),
+             (9.4, 760, "Alternativas reales", "lo más exigente\na tu alcance")]
     for t0, y, tit, desc in notas:
         ai, dyi = sube(t, t0, 0.7)
         T(1395, y + dyi, tit, serif(34, 450, True), TINTA, ai, anchor="ra")
         T(1395, y + 44 + dyi, desc, sans(19), TINTA2, ai, anchor="ra", sp=6)
-        LN(1395 - 56 * ai, y + 116 + dyi, 1395, y + 116 + dyi, ORO, ai, 3)
+        yl = y + 92 + 26 * desc.count("\n") + dyi
+        LN(1395 - 56 * ai, yl, 1395, yl, ORO, ai, 3)
 
     # ===== encabezado =====
     a, dy = sube(t, 0.2)
@@ -273,7 +275,7 @@ def fotograma(t):
     a, dy = sube(t, 2.9)
     T(X, 616 + dy, "Error al predecir el corte de cada escuela", sans(24, 600), CREMA, a)
     T(X, 652 + dy, "en 5 exámenes que el modelo no vio · menor es mejor", sans(18), GRIS2, a)
-    barras = [("Repetir el último corte", 0.563, False), ("XGBoost", 0.470, False), ("Mi modelo: 2 variables", 0.378, True)]
+    barras = [("Repetir el último corte", 0.563, False), ("XGBoost", 0.470, False), ("Regresión lineal", 0.378, True)]
     for i, (nom, v, gana) in enumerate(barras):
         t0 = 3.1 + 0.12 * i
         ai, _ = sube(t, t0, 0.6)
@@ -283,8 +285,10 @@ def fotograma(t):
         RC(X + 290, y + 2, X + 290 + max(largo, 5), y + 36, ORO if gana else BARRA, ai, 4)
         T(X + 290 + largo + 14, y + 19, coma(v, 3), serif(28, 450), ORO if gana else GRIS, ai, anchor="lm")
 
-    a, _ = sube(t, 4.6)
-    T(X, 960, "Por qué la posición: la dificultad del examen mueve ±94 puntos a toda un área.", sans(20), GRIS, a)
+    a, _ = sube(t, 4.4)
+    RICO(X, 950, [("El modelo: ", sans(20, 600), CREMA), ("regresión lineal con 2 variables, el cambio de vacantes y el rebote del corte.", sans(20), GRIS)], a)
+    a, _ = sube(t, 4.8)
+    RICO(X, 988, [("Por qué la posición: ", sans(20, 600), CREMA), ("la dificultad del examen mueve ±94 puntos a toda un área.", sans(20), GRIS)], a)
     a, _ = sube(t, 5.4)
     T(X, 1040, "Datos públicos de admisión UNMSM 2023-II a 2027-I, solo agregados por escuela  ·  Python · scikit-learn · Claude",
       sans(14), GRIS2, a)

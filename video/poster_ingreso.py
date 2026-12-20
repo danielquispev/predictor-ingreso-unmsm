@@ -159,8 +159,8 @@ def escalada(im, clave):
 EJEMPLO_Y = 588 + 37                          # centro del primer ejemplo en la captura de inicio
 
 # ---------- contenido (cifras de los notebooks 01, 04 y 05) ----------
-BRIER = [("Repetir el último corte", 0.0342), ("XGBoost", 0.0248), ("LightGBM", 0.0240),
-         ("Random Forest", 0.0238), ("Regresión reducida", 0.0220)]
+BRIER = [("Repetir el último corte", 0.563), ("XGBoost", 0.470), ("LightGBM", 0.468),
+         ("Random Forest", 0.463), ("Regresión reducida", 0.378)]
 GANA = "Regresión reducida"
 
 
@@ -301,16 +301,16 @@ def fotograma(t):
     # ===== 03 · comparación =====
     a, dy = sube(t, 3.1)
     rotulo(X, 592 + dy, "03  ·  COMPARACIÓN", a)
-    T(X, 613 + dy, "error de la probabilidad (Brier) en 124 mil postulantes\nfuera de muestra · menor es mejor", sans(13), GRIS2, a, sp=2)
+    T(X, 613 + dy, "error al predecir el corte (RMSE, escala log) en 347 cortes\nfuera de muestra · menor es mejor", sans(13), GRIS2, a, sp=2)
     for i, (nom, v) in enumerate(BRIER):
         t0 = 3.25 + 0.08 * i
         ai, _ = sube(t, t0, 0.6)
         y = 664 + 42 * i
         gana = nom == GANA
         T(X, y + 11, nom, sans(14, 600 if gana else 400), CREMA if gana else GRIS, ai, anchor="lm")
-        largo = 180 * v / 0.035 * suave((t - t0) / 0.9)
+        largo = 180 * v / 0.58 * suave((t - t0) / 0.9)
         RC(X + 172, y + 1, X + 172 + max(largo, 5), y + 21, ORO if gana else BARRA, ai, 3)
-        T(X + 172 + largo + 9, y + 11, coma(v, 4), mono(13, gana), ORO if gana else GRIS, ai, anchor="lm")
+        T(X + 172 + largo + 9, y + 11, coma(v, 3), mono(13, gana), ORO if gana else GRIS, ai, anchor="lm")
 
     # ===== 04 · cuánto hay que quedar =====
     a, dy = sube(t, 3.7)
@@ -330,7 +330,7 @@ def fotograma(t):
     LN(X, 870, X + (XR - X) * a, 870, LINEA, 1)
 
     # ===== hallazgos =====
-    hall = [([("−36 %", serif(40, 420), ORO)], "error de la probabilidad frente\na repetir el último corte"),
+    hall = [([("−33 %", serif(40, 420), ORO)], "error al predecir el corte (RMSE)\nfrente a repetir el último"),
             ([("±94", serif(40, 420), CREMA), (" pts", sans(18, 500), GRIS)], "lo que la dificultad del examen\nmueve a todo un área"),
             ([("2", serif(40, 420), ORO), (" variables", sans(18, 500), GRIS)], "vacantes y rebote: le ganaron\na los modelos de ML")]
     for i, (num, desc) in enumerate(hall):

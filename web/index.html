@@ -374,7 +374,7 @@ function histBloque(h){const caja=document.createElement("div");caja.className="
     pts.forEach((p,i)=>{s+=`<circle cx="${x(i)}" cy="${y(p[6])}" r="5" fill="${p[7]?"var(--corte)":"var(--bg)"}" stroke="var(--corte)" stroke-width="2"/><circle data-i="${i}" cx="${x(i)}" cy="${y(p[6])}" r="16" fill="transparent"/>`});
     s+=`<circle data-i="p" cx="${xp}" cy="${y(e.ce)}" r="16" fill="transparent"/>`;
     const cada=w<480?2:1;
-    [...pts.map(p=>p[0]),"2027-II"].forEach((t,i)=>{if(i%cada===0||i===n-1)s+=`<text x="${x(i)}" y="${B+24}" text-anchor="${i===n-1?"end":i===0?"start":"middle"}"${i===n-1?' style="font-weight:700;fill:var(--corte)"':""}>${esc(t)}</text>`});
+    [...pts.map(p=>p[0]),"2027-II"].forEach((t,i)=>{if(i===n-1||(i%cada===0&&!(cada>1&&i===n-2)))s+=`<text x="${x(i)}" y="${B+24}" text-anchor="${i===n-1?"end":i===0?"start":"middle"}"${i===n-1?' style="font-weight:700;fill:var(--corte)"':""}>${esc(t)}</text>`});
     return s});
   svg.addEventListener("pointermove",ev=>{const c=ev.target.closest("[data-i]");if(!c){tip.style.opacity=0;return}
     const i=c.dataset.i,b=caja.getBoundingClientRect();

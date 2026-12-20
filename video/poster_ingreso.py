@@ -151,6 +151,12 @@ SW, SH = PW - 2 * BIS, PH - 2 * BIS          # pantalla
 KM = SW / 390
 INICIO = Image.open(OUT / "movil_inicio.png").convert("RGB")
 RESP = Image.open(OUT / "movil_respuesta.png").convert("RGB")
+# Página web del asesor a 375 px CSS (captura a 2x)
+_web = Image.open(OUT / "movil_web.png").convert("RGB")
+_pad = Image.new("RGB", (_web.width, _web.width * 48 // 375), (107, 30, 46))  # franja guinda bajo la barra de estado
+_tmp = Image.new("RGB", (_web.width, _web.height + _pad.height)); _tmp.paste(_pad, (0, 0)); _tmp.paste(_web, (0, _pad.height)); _web = _tmp
+WEB_CSS = _web.width / 2
+WEB_S = _web.resize((int(SW * S), int(_web.height * SW * S / _web.width)), Image.LANCZOS)
 _esc = Image.open(OUT / "escudo" / "escudo.png").convert("RGBA")
 # Marca de agua: el dibujo del escudo (sus trazos, no la silueta) en dorado tenue, cruzando la diagonal
 _h = 860 * S
@@ -215,20 +221,11 @@ def fotograma(t):
         img.paste(Image.new("RGB", img.size, (60, 45, 35)), (0, 0), sombra)
         D = ImageDraw.Draw(img, "RGBA")
         RC(PX0, PY0 + dy, PX0 + PW, PY0 + PH + dy, (24, 22, 22), a, 54)
-        # pantalla: inicio (con desplazamiento) -> respuesta
-        if t < 4.4:
-            off = 300 * io((t - 2.0) / 1.4)
-            im, y_off = escalada(INICIO, "i"), off
-        else:
-            off = 120 * io((t - 8.4) / 1.6)
-            im, y_off = escalada(RESP, "r"), off
-        recorte = im.crop((0, int(y_off * KM * S), int(SW * S), int((y_off * KM + SH) * S)))
-        # cambio de pantalla: la de inicio se funde al fondo de la app y aparece la respuesta
-        fondo_app = Image.new("RGB", recorte.size, (244, 245, 247))
-        if 4.15 <= t < 4.4:
-            recorte = Image.blend(recorte, fondo_app, clamp((t - 4.15) / 0.25))
-        elif 4.4 <= t < 4.75:
-            recorte = Image.blend(fondo_app, recorte, clamp((t - 4.4) / 0.35))
+        # pantalla: la página del asesor recorrida de arriba abajo (ficha -> resultado -> alternativas)
+        y_off = (378 * io((t - 2.0) / 1.4) + 490 * io((t - 3.7) / 1.2) + 510 * io((t - 8.4) / 1.6))
+        im = WEB_S
+        k = SW * S / WEB_CSS
+        recorte = im.crop((0, int(y_off * k), int(SW * S), int(y_off * k + SH * S)))
         m = Image.new("L", recorte.size, 0)
         ImageDraw.Draw(m).rounded_rectangle([0, 0, recorte.size[0] - 1, recorte.size[1] - 1], radius=42 * S, fill=255)
         if a < 1:
@@ -244,13 +241,6 @@ def fotograma(t):
         RC(PX0 + PW - BIS - 40, PY0 + BIS + 15 + dy, PX0 + PW - BIS - 16, PY0 + BIS + 28 + dy, None, a, 3, (24, 22, 22), 1.2)
         RC(PX0 + PW - BIS - 38, PY0 + BIS + 17 + dy, PX0 + PW - BIS - 22, PY0 + BIS + 26 + dy, (24, 22, 22), a, 2)
         RC(PX0 + PW / 2 - 52, PY0 + BIS + 8 + dy, PX0 + PW / 2 + 52, PY0 + BIS + 32 + dy, (24, 22, 22), a, 12)   # isla
-        # toque sobre el primer ejemplo
-        if 3.5 <= t < 4.6:
-            pt = clamp((t - 3.6) / 0.7)
-            cx = PX0 + BIS + 190 * KM
-            cy = PY0 + BIS + (EJEMPLO_Y - 300) * KM
-            CIR(cx, cy, 14 + 26 * pt, (47, 121, 192), 0.35 * (1 - pt))
-            CIR(cx, cy, 13, (47, 121, 192), 0.55 if t < 4.3 else 0.55 * (1 - clamp((t - 4.3) / 0.3)))
 
     # ===== notas junto al celular =====
     notas = [(5.2, 300, "La regla", "tu posición frente al corte\nesperado de la escuela"),

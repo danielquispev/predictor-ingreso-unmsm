@@ -110,6 +110,8 @@ form.enviar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;max-wi
 form.enviar textarea{resize:vertical;min-height:52px}
 .acciones{display:flex;gap:8px;align-items:stretch}
 #sinIA{display:none;max-width:860px;margin-top:16px}
+#sinIA .btn{display:inline-flex;align-items:center;text-decoration:none;margin-top:4px}
+.sin-ia #enviar,.sin-ia #ejemplos{display:none!important}
 
 /* cómo se hizo */
 .cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:22px 0 30px}
@@ -189,7 +191,7 @@ footer{font-size:14px;color:var(--gris)}
     <textarea id="pregunta" rows="2" placeholder="Ej.: saqué 1180 en el simulacro, ¿me alcanza para Psicología?"></textarea>
     <div class="acciones"><button class="btn" type="submit" id="btnEnviar">Enviar</button><button class="btn sec" type="button" id="btnParar" hidden>Detener</button></div>
   </form>
-  <p class="nota" id="sinIA">El asesor necesita abrirse dentro de Claude (claude.ai o la app) con tu cuenta. La ficha de arriba funciona igual sin él.</p>
+  <div id="sinIA"><p class="nota">El chat con el asesor se abre en Claude y usa tu propia cuenta (la gratuita sirve). La ficha de arriba funciona igual sin él.</p><a class="btn" id="irAsesor" href="https://claude.ai/artifact/XRUAzdYqJqBB5gVq7he7bg" target="_blank" rel="noopener">Conversar con el asesor</a></div>
 </div></section>
 
 <section class="band"><div class="in">
@@ -467,7 +469,7 @@ function mensajeError(e){const c=e&&e.code;
   if(c==="prompt_too_large")return "La conversación es muy larga. Empieza una nueva.";
   return "Se cortó la conexión con el asesor. Vuelve a enviar tu pregunta."}
 async function preguntar(texto){texto=String(texto||"").trim();if(!texto||ocupado)return;
-  if(!sample){$("sinIA").style.display="block";return}
+  if(!sample){sinAsesor();return}
   ocupado=true;$("btnEnviar").disabled=true;$("btnParar").hidden=false;$("pregunta").value="";
   state.chat.push({rol:"user",texto});pintarChat();
   const d=document.createElement("div");d.className="msg ia";const t=document.createElement("div"),est=document.createElement("div");
@@ -499,9 +501,10 @@ function iniciarChat(){
   $("limpiar").addEventListener("click",()=>{state.chat=[];pintarChat();guardar()});
   pintarChat();
   const c=window.claude;
-  if(!c||!c.use){$("sinIA").style.display="block";return}
-  c.use("sample").then(async s=>{sample=s;if(!s){$("sinIA").style.display="block";return}
-    const lim=await s.limits().catch(()=>null);conHerr=!!(lim&&lim.tools)}).catch(()=>{$("sinIA").style.display="block"})}
+  if(!c||!c.use){sinAsesor();return}
+  c.use("sample").then(async s=>{sample=s;if(!s){sinAsesor();return}
+    const lim=await s.limits().catch(()=>null);conHerr=!!(lim&&lim.tools)}).catch(sinAsesor)}
+function sinAsesor(){$("sinIA").style.display="block";$("asesor").classList.add("sin-ia")}
 
 // ---------- cómo se hizo ----------
 function barras(){const mx=Math.max(...BRIER.map(b=>b[1]));

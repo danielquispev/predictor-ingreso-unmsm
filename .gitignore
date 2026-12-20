@@ -9,3 +9,4 @@ __pycache__/
 AVANCE.md
 video/_*
 .playwright-mcp/
+video/escudo/*.svg

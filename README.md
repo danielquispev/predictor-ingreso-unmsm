@@ -2,7 +2,7 @@
 
 ![Póster del proyecto](video/poster_ingreso.png)
 
-**Pruébalo:** https://claude.ai/artifact/XRUAzdYqJqBB5gVq7he7bg (la ficha funciona para todos; el chat con el asesor usa tu cuenta de Claude)
+**Pruébalo:** https://danielquispev.github.io/predictor-ingreso-unmsm/ · el chat con el asesor de IA se abre en [Claude](https://claude.ai/artifact/XRUAzdYqJqBB5gVq7he7bg) con tu propia cuenta
 
 Un postulante suele medir su avance por el puntaje del simulacro. Pero el puntaje que necesitas cambia con cada examen: la dificultad mueve todos los puntajes de un área alrededor de **±94 puntos**. Lo que no cambia es la **posición**: cuántos postulantes de tu área quedan por encima de ti.
 
